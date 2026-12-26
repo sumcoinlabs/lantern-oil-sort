@@ -32,7 +32,13 @@ class LanternOilSortApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const StartScreen(),
+      home: AgeGateGate(
+        loadAnswered: () => LanternProgressStore().hasAnsweredAgeGate(),
+        saveAnswer: (sixteenOrOlder) => LanternProgressStore().saveAgeAnswer(
+          sixteenOrOlder: sixteenOrOlder,
+        ),
+        child: const StartScreen(),
+      ),
     );
   }
 }
@@ -108,7 +114,9 @@ class _StartScreenState extends State<StartScreen> {
                           await _reload();
                         },
                   child: Text(
-                    progress?.board == null ? 'Open level one' : 'Continue level one',
+                    progress?.board == null
+                        ? 'Open level one'
+                        : 'Continue level one',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -289,7 +297,9 @@ class _PlayScreenState extends State<PlayScreen> {
 
   Future<void> _spendCoinHint() async {
     if (_coins <= 0) {
-      setState(() => _note = 'No coins left. The coin pack is a test purchase.');
+      setState(
+        () => _note = 'No coins left. The coin pack is a test purchase.',
+      );
       return;
     }
     setState(() => _coins -= 1);
@@ -430,10 +440,8 @@ class WinScreen extends StatelessWidget {
                     if (!context.mounted) return;
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute<void>(
-                        builder: (_) => PlayScreen(
-                          resume: null,
-                          coins: progress.coins,
-                        ),
+                        builder: (_) =>
+                            PlayScreen(resume: null, coins: progress.coins),
                       ),
                     );
                   },
@@ -441,7 +449,8 @@ class WinScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                  onPressed: () =>
+                      Navigator.of(context).popUntil((route) => route.isFirst),
                   child: const Text('Back to start'),
                 ),
               ],

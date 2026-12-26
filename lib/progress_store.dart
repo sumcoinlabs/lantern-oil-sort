@@ -28,7 +28,9 @@ class LanternProgressStore {
     if (raw != null) {
       final decoded = jsonDecode(raw) as List<dynamic>;
       board = decoded
-          .map((item) => Lantern.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map(
+            (item) => Lantern.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
           .toList();
     }
     return LanternProgress(
@@ -55,6 +57,26 @@ class LanternProgressStore {
   Future<void> clearBoard() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_boardKey);
+  }
+
+  /// True once the player pressed Continue on the first-launch age gate.
+  Future<bool> hasAnsweredAgeGate() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('lantern.ageGateAnswered') ?? false;
+  }
+
+  /// The recorded "I am 16 or older" answer, or null before the gate.
+  Future<bool?> isSixteenOrOlder() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('lantern.ageGateAnswered') ?? false)) return null;
+    return prefs.getBool('lantern.age16OrOlder') ?? true;
+  }
+
+  /// Records the age-gate checkbox. Unchecked is stored as not 16 or older.
+  Future<void> saveAgeAnswer({required bool sixteenOrOlder}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('lantern.age16OrOlder', sixteenOrOlder);
+    await prefs.setBool('lantern.ageGateAnswered', true);
   }
 
   Future<void> setCoins(int coins) async {
